@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ITパスポート 1週間合格アプリ</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --highlight: #fef08a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    /* 上部ヘッダー */
+    .header {
+      background: var(--card);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .badge-count {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      margin-left: 3px;
+    }
+
+    .sound-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .sound-btn.muted {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    /* 進捗ゲージ＆タイマー */
+    .gauge-block {
+      margin-bottom: 6px;
+    }
+
+    .gauge-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    #dailyBar {
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      width: 0%;
+    }
+
+    #timerBar {
+      background: var(--success);
+      width: 100%;
+      transition: width 0.1s linear, background-color 0.3s ease;
+    }
+
+    /* メイン領域 */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .step-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-pill.done {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    /* 問題文カード（ステップ1） */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .question-box {
+      min-height: 110px;
+      cursor: pointer;
+    }
+
+    .sentence {
+      font-size: 16px;
+      line-height: 1.75;
+      margin: 0 0 8px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .sentence:last-child {
+      margin-bottom: 0;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    mark.hl {
+      background: linear-gradient(transparent 45%, var(--highlight) 45%);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .tap-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 要約質問（ステップ2） */
+    .summary-card {
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .summary-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+
+    .summary-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    /* 選択肢（ステップ3） */
+    .choices-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .choice-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .elim-btn {
+      width: 44px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-row.eliminated .choice-btn {
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .choice-row.eliminated .choice-key {
+      background: #e2e8f0;
+      color: #94a3b8;
+    }
+
+    .choice-row.eliminated .elim-btn {
+      background: #64748b;
+      border-color: #64748b;
+      color: #fff;
+    }
+
+    .choice-row.correct .choice-btn {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+      text-decoration: none;
+      opacity: 1;
+    }
+
+    .choice-row.correct .choice-key {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .choice-row.wrong .choice-btn {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .choice-row.wrong .choice-key {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* 解説＆スワイプカード */
+    .explain-card {
+      position: relative;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      touch-action: pan-y;
+      transition: transform 0.2s ease;
+    }
+
+    .explain-card.dragging {
+      transition: none;
+    }
+
+    .swipe-stamp {
+      position: absolute;
+      top: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .stamp-right {
+      right: 12px;
+      border: 2px solid var(--success);
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .stamp-left {
+      left: 12px;
+      border: 2px solid var(--warn);
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .judge-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .judge-ok { color: var(--success); }
+    .judge-ng { color: var(--danger); }
+
+    .replay-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .explain-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .swipe-guide {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* 下部固定アクションバー（片手操作ゾーン） */
+    .footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .big-btn:active {
+      transform: scale(0.98);
+      background: var(--primary-dark);
+    }
+
+    .rating-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .rate-btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .rate-btn:active { transform: scale(0.97); }
+
+    .btn-unsure {
+      background: var(--warn-bg);
+      color: #92400e;
+      border: 2px solid #f59e0b;
+    }
+
+    .btn-perfect {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.25);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 40px 16px;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ヘッダー：モード切替・消音・進捗・30秒タイマー -->
+    <header class="header">
+      <div class="top-row">
+        <div class="mode-tabs">
+          <button id="tabNormal" class="tab-btn active" type="button">今日の演習</button>
+          <button id="tabReview" class="tab-btn" type="button">復習<span id="reviewCount" class="badge-count">0</span></button>
+        </div>
+        <button id="soundBtn" class="sound-btn" type="button">🔊 音ON</button>
+      </div>
+
+      <div class="gauge-block">
+        <div class="gauge-label">
+          <span id="weekDayText">1週間チャレンジ Day 1 / 7</span>
+          <span id="dailyText">今日 0 / 10問 (0%)</span>
+        </div>
+        <div class="bar-track"><div id="dailyBar" class="bar-fill"></div></div>
+      </div>
+
+      <div class="gauge-block" style="margin-bottom:0;">
+        <div class="gauge-label">
+          <span>制限時間</span>
+          <span id="timerText">残り 30秒</span>
+        </div>
+        <div class="bar-track"><div id="timerBar" class="bar-fill"></div></div>
+      </div>
+    </header>
+
+    <!-- メイン学習エリア -->
+    <main class="main" id="mainArea">
+      <div id="quizView">
+        <div class="meta-row">
+          <span id="catBadge" class="cat-badge">ストラテジ系</span>
+          <div class="step-dots">
+            <span id="dot1" class="step-pill active">1.読む</span>
+            <span id="dot2" class="step-pill">2.理解</span>
+            <span id="dot3" class="step-pill">3.答える</span>
+          </div>
+        </div>
+
+        <!-- ステップ1：1文ずつ表示 -->
+        <div id="questionCard" class="card question-box">
+          <div id="sentencesArea"></div>
+          <div id="tapHint" class="tap-hint">▼ タップして次の文を読む</div>
+        </div>
+
+        <!-- ステップ2：1行要約質問 -->
+        <div id="summaryCard" class="summary-card hidden">
+          <div class="summary-tag">💡 要するに何を選ぶ問題？</div>
+          <div id="summaryText" class="summary-text"></div>
+        </div>
+
+        <!-- ステップ3：4択＋消去法 -->
+        <div id="choicesWrap" class="choices-wrap hidden"></div>
+
+        <!-- 回答後：解説＋スワイプ判定 -->
+        <div id="explainCard" class="explain-card hidden">
+          <div id="stampLeft" class="swipe-stamp stamp-left">← 迷った</div>
+          <div id="stampRight" class="swipe-stamp stamp-right">完璧！ →</div>
+          <div class="judge-title">
+            <span id="judgeLabel"></span>
+            <button id="replayBtn" class="replay-btn" type="button">🔊 もう1回聞く</button>
+          </div>
+          <p id="explainText" class="explain-text"></p>
+          <div class="swipe-guide">← 左スワイプで「迷った」 ／ 右スワイプで「完璧」 →</div>
+        </div>
+      </div>
+
+      <!-- 復習リストが空のとき -->
+      <div id="emptyView" class="empty-box hidden">
+        <div style="font-size:40px;margin-bottom:8px;">🎉</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:6px;">復習リストは空です！</div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:16px;">「今日の演習」で新しい問題に挑戦しましょう。</div>
+        <button id="backToNormalBtn" class="big-btn" type="button">今日の演習に戻る</button>
+      </div>
+    </main>
+
+    <!-- フッター：片手親指ボタン -->
+    <footer class="footer" id="footerArea">
+      <button id="stepBtn" class="big-btn" type="button">タップして次の文を読む</button>
+      <div id="answerGuide" class="hidden" style="text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:10px 0;">
+        ×ボタンで違うと思う選択肢を消せます
+      </div>
+      <div id="ratingRow" class="rating-row hidden">
+        <button id="unsureBtn" class="rate-btn btn-unsure" type="button">← 迷った（復習）</button>
+        <button id="perfectBtn" class="rate-btn btn-perfect" type="button">完璧！（次へ）→</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * 1. 問題データ（ここを編集・追加するだけで問題が増やせます）
+     * ---------------------------------------------------------------------
+     * 各問題のルール：
+     *   id       : 重複しない番号（1, 2, 3...）
+     *   category : "ストラテジ系" / "マネジメント系" / "テクノロジ系"
+     *   text     : 問題文。句点「。」ごとに自動で1文ずつ表示されます。
+     *              重要キーワードを **文字** で囲むと太字＋黄色マーカーになります。
+     *   summary  : ステップ2で出る「要するに何を選ぶ問題？」の1行まとめ。
+     *   choices  : 選択肢を4つ、配列 [ア, イ, ウ, エ] で書きます。
+     *   answer   : 正解の番号（0=ア, 1=イ, 2=ウ, 3=エ）。
+     *   explain  : 解説文（回答後に表示され、音声で読み上げられます）。
+     * ===================================================================== */
+    const QUESTIONS = [
+      {
+        id: 1,
+        category: "ストラテジ系",
+        text: "企業が経営戦略を立てるときに、自社の状況と周りの環境を整理する手法があります。自社の**強み**と**弱み**、外部環境の**機会**と**脅威**の4つに分類して分析します。この分析手法として、最も適切なものはどれでしょうか。",
+        summary: "「強み・弱み・機会・脅威」の4つに分ける分析の名前は？",
+        choices: ["SWOT分析", "パレート分析", "ABC分析", "ブレーンストーミング"],
+        answer: 0,
+        explain: "正解はアのSWOT分析です。強み、弱み、機会、脅威の英語の頭文字をとってSWOTと呼びます。自社の内側と外側の両方を整理する定番の手法です。"
+      },
+      {
+        id: 2,
+        category: "ストラテジ系",
+        text: "あるWebサービス会社が、売上の目標を達成するために日々の進み具合をチェックすることにしました。最終目標（KGI）を達成するための中間チェックとして、**1日の訪問者数**や**購入率**などの数値を定めます。このような**目標達成の途中経過を測る指標**を何と呼ぶでしょうか。",
+        summary: "最終目標までの途中経過を数字で測る指標の名前は？",
+        choices: ["ROI", "KPI", "BPO", "RFP"],
+        answer: 1,
+        explain: "正解はイのKPIです。KPIは重要業績評価指標のことで、ゴールに近づいているかを途中でチェックする物差しです。最終ゴールそのものはKGIと呼びます。"
+      },
+      {
+        id: 3,
+        category: "ストラテジ系",
+        text: "A社は新しいシステムの開発をB社に依頼することにしました。開発を進めるうえで、A社の**顧客リスト**や**新製品の設計図**などの社外秘データをB社に渡す必要があります。この情報が外部に漏れないように、あらかじめA社とB社で結ぶ契約はどれでしょうか。",
+        summary: "会社の秘密を外に漏らさないために結ぶ契約の名前は？",
+        choices: ["ライセンス契約", "リース契約", "NDA（秘密保持契約）", "フランチャイズ契約"],
+        answer: 2,
+        explain: "正解はウのNDA、秘密保持契約です。仕事で知り得た大切な秘密を、第三者に漏らしたり勝手に使ったりしないことを約束する契約です。"
+      },
+      {
+        id: 4,
+        category: "ストラテジ系",
+        text: "会社の中には、経理、人事、販売、在庫管理など、部署ごとにバラバラのシステムがあることが多いです。これらをひとつにまとめ、**会社のヒト・モノ・カネの情報を一元管理**して経営に活かす仕組みがあります。この仕組みやシステムを表す言葉はどれでしょうか。",
+        summary: "会社の会計・人事・在庫などを1つにまとめて管理する仕組みは？",
+        choices: ["SNS", "CRM", "ERP", "FAQ"],
+        answer: 2,
+        explain: "正解はウのERPです。企業資源計画と訳され、バラバラだった部署のデータをひとまとめにして、会社全体の経営を効率化します。"
+      },
+      {
+        id: 5,
+        category: "マネジメント系",
+        text: "大規模なシステム開発プロジェクトを計画するとき、全体の作業がぼんやりしていると漏れが起きやすくなります。そこで、プロジェクトの大きな作業を**細かい作業単位へと階層的に分解**して一覧にします。この作業分解の図表を表す言葉はどれでしょうか。",
+        summary: "プロジェクトの作業を細かく分解した一覧表の名前は？",
+        choices: ["WBS", "SLA", "ITIL", "PMBOK"],
+        answer: 0,
+        explain: "正解はアのWBSです。Work Breakdown Structureの略で、大きな仕事を小さなタスクに分解し、スケジュールや担当者を決めやすくする表です。"
+      },
+      {
+        id: 6,
+        category: "マネジメント系",
+        text: "クラウドサービスを利用するとき、利用者とサービス提供会社のあいだで品質の約束を交わします。たとえば、**稼働率は99.9%以上**にすることや、**障害時は1時間以内に連絡する**ことなどを明文化します。このようなサービスの品質保証に関する合意書を何と呼ぶでしょうか。",
+        summary: "サービスの品質レベル（稼働率など）を約束する合意書の名前は？",
+        choices: ["BCP", "SLA", "RFP", "NDA"],
+        answer: 1,
+        explain: "正解はイのSLAです。サービスレベル合意書と訳され、サービスの品質基準と、それを守れなかったときの対応などをあらかじめ約束しておく文書です。"
+      },
+      {
+        id: 7,
+        category: "マネジメント系",
+        text: "社内の情報システムが安全かつ正しく運用されているかをチェックする**システム監査**を行います。客観的で公平なチェックをするためには、監査人の選び方が非常に重要です。システム監査を行う人として、最も適切な立場はどれでしょうか。",
+        summary: "公平なシステム監査をするために、誰がチェックすべき？",
+        choices: [
+          "システムを開発したプロジェクトリーダー",
+          "システムを毎日使っている営業担当者",
+          "監査対象から独立した第三者的な立場の人",
+          "システムの開発費を承認した経理担当者"
+        ],
+        answer: 2,
+        explain: "正解はウの、監査対象から独立した第三者的な立場の人です。作った本人や関係者がチェックすると甘くなるため、利害関係のない独立した人が監査します。"
+      },
+      {
+        id: 8,
+        category: "テクノロジ系",
+        text: "会社のパソコンが不正なウイルスに感染してしまいました。すると、パソコン内の大切なファイルが**勝手に暗号化されて開けなくなり**、元に戻してほしければ**お金を払え**という画面が表示されました。このような身代金を要求する不正プログラムを何と呼ぶでしょうか。",
+        summary: "ファイルを勝手に暗号化して身代金を要求するウイルスの名前は？",
+        choices: ["スパイウェア", "ランサムウェア", "アドウェア", "キーロガー"],
+        answer: 1,
+        explain: "正解はイのランサムウェアです。ランサムは英語で身代金という意味です。感染を防ぐには、こまめなバックアップと不審なメールを開かないことが大切です。"
+      },
+      {
+        id: 9,
+        category: "テクノロジ系",
+        text: "インターネット上でクレジットカード番号などの大切な情報を送るときは、盗み見されないように暗号化します。暗号化には**みんなに公開する鍵**を使い、元に戻すときだけ**本人しか持っていない秘密の鍵**を使う仕組みがあります。この暗号化の方式を何と呼ぶでしょうか。",
+        summary: "「公開する鍵」と「秘密の鍵」の2つを使う暗号の仕組みは？",
+        choices: ["共通鍵暗号方式", "公開鍵暗号方式", "ハッシュ関数", "バイオメトリクス認証"],
+        answer: 1,
+        explain: "正解はイの公開鍵暗号方式です。暗号化と復号で別の鍵を使うため、鍵の受け渡しが安全にできるのが大きな特徴です。"
+      },
+      {
+        id: 10,
+        category: "テクノロジ系",
+        text: "私たちがWebサイトを見るとき、数字の羅列である**IPアドレス**ではなく、わかりやすい**ドメイン名**（例：example.com）を入力します。インターネットの裏側では、このドメイン名をコンピュータが理解できるIPアドレスへ自動変換する仕組みが動いています。この仕組みの名前はどれでしょうか。",
+        summary: "ドメイン名（文字）をIPアドレス（数字）に変換する仕組みは？",
+        choices: ["DNS", "DHCP", "SMTP", "HTML"],
+        answer: 0,
+        explain: "正解はアのDNSです。Domain Name Systemの略で、インターネット上の電話帳のように、人間が読みやすい名前を数字の住所に変換してくれます。"
+      }
+    ];
+
+    /* =====================================================================
+     * 2. 設定・状態管理
+     * ===================================================================== */
+    const DAILY_GOAL = 10;          // 1日の目標問題数
+    const TIME_LIMIT_SEC = 30;      // 1問の制限時間（秒）
+    const CHOICE_LABELS = ["ア", "イ", "ウ", "エ"];
+    const STORAGE_KEY = "itpass_1week_v1";
+
+    let state = loadState();
+    let mode = "normal";            // "normal" | "review"
+    let currentIndex = 0;           // 現在表示中の問題インデックス（現在の出題リスト内）
+    let activeList = [];            // 出題対象の問題配列
+    let currentQuestion = null;
+    let sentences = [];             // 句点で分割された文の配列
+    let shownSentenceCount = 0;     // 現在表示している文の数
+    let step = 1;                   // 1:読む, 2:理解, 3:答える, 4:解説
+    let answered = false;
+    let isCorrectAnswer = false;
+    let timerId = null;
+    let timeLeftMs = TIME_LIMIT_SEC * 1000;
+    let audioCtx = null;
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      const today = getTodayStr();
+      const defaults = {
+        startDate: today,
+        lastStudyDate: today,
+        todayDoneCount: 0,
+        reviewIds: [],
+        muted: false
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = Object.assign({}, defaults, JSON.parse(raw));
+        if (parsed.lastStudyDate !== today) {
+          parsed.lastStudyDate = today;
+          parsed.todayDoneCount = 0;
+        }
+        return parsed;
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ストレージ制限環境でも動作継続
+      }
+    }
+
+    /* =====================================================================
+     * 3. 音声（Web Audio API 効果音 + Web Speech API 読み上げ）
+     * ===================================================================== */
+    function ensureAudio() {
+      if (state.muted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.12, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      tap: () => playTone(520, 0.07, "sine", 0.08),
+      step: () => {
+        playTone(523, 0.08, "triangle", 0.1, 0);
+        playTone(659, 0.1, "triangle", 0.1, 0.07);
+      },
+      elim: () => playTone(300, 0.06, "sine", 0.07),
+      correct: () => {
+        playTone(659, 0.12, "sine", 0.15, 0);
+        playTone(880, 0.25, "sine", 0.15, 0.11);
+      },
+      wrong: () => {
+        playTone(220, 0.18, "sawtooth", 0.1, 0);
+        playTone(175, 0.28, "sawtooth", 0.1, 0.16);
+      },
+      swipe: () => playTone(740, 0.09, "triangle", 0.09)
+    };
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (state.muted || !("speechSynthesis" in window)) return;
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ja-JP";
+      utter.rate = 1.08;
+      window.speechSynthesis.speak(utter);
+    }
+
+    /* =====================================================================
+     * 4. DOM要素の取得
+     * ===================================================================== */
+    const el = {
+      tabNormal: document.getElementById("tabNormal"),
+      tabReview: document.getElementById("tabReview"),
+      reviewCount: document.getElementById("reviewCount"),
+      soundBtn: document.getElementById("soundBtn"),
+      weekDayText: document.getElementById("weekDayText"),
+      dailyText: document.getElementById("dailyText"),
+      dailyBar: document.getElementById("dailyBar"),
+      timerText: document.getElementById("timerText"),
+      timerBar: document.getElementById("timerBar"),
+      mainArea: document.getElementById("mainArea"),
+      quizView: document.getElementById("quizView"),
+      emptyView: document.getElementById("emptyView"),
+      backToNormalBtn: document.getElementById("backToNormalBtn"),
+      catBadge: document.getElementById("catBadge"),
+      dot1: document.getElementById("dot1"),
+      dot2: document.getElementById("dot2"),
+      dot3: document.getElementById("dot3"),
+      questionCard: document.getElementById("questionCard"),
+      sentencesArea: document.getElementById("sentencesArea"),
+      tapHint: document.getElementById("tapHint"),
+      summaryCard: document.getElementById("summaryCard"),
+      summaryText: document.getElementById("summaryText"),
+      choicesWrap: document.getElementById("choicesWrap"),
+      explainCard: document.getElementById("explainCard"),
+      stampLeft: document.getElementById("stampLeft"),
+      stampRight: document.getElementById("stampRight"),
+      judgeLabel: document.getElementById("judgeLabel"),
+      replayBtn: document.getElementById("replayBtn"),
+      explainText: document.getElementById("explainText"),
+      footerArea: document.getElementById("footerArea"),
+      stepBtn: document.getElementById("stepBtn"),
+      answerGuide: document.getElementById("answerGuide"),
+      ratingRow: document.getElementById("ratingRow"),
+      unsureBtn: document.getElementById("unsureBtn"),
+      perfectBtn: document.getElementById("perfectBtn")
+    };
+
+    /* =====================================================================
+     * 5. 表示更新・ロジック
+     * ===================================================================== */
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // **キーワード** を黄色マーカー＋太字に変換
+    function formatSentence(str) {
+      return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<mark class="hl">$1</mark>');
+    }
+
+    // 句点「。」で文を分割（Safari互換）
+    function splitSentences(text) {
+      const matched = text.match(/[^。]+。?/g);
+      return matched ? matched.map(s => s.trim()).filter(Boolean) : [text];
+    }
+
+    function updateHeaderUI() {
+      // 1週間チャレンジの何日目か計算
+      const start = new Date(state.startDate + "T00:00:00");
+      const now = new Date(getTodayStr() + "T00:00:00");
+      const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+      const dayNum = Math.min(7, Math.max(1, diffDays));
+      el.weekDayText.textContent = `1週間チャレンジ Day ${dayNum} / 7`;
+
+      // 今日のノルマ達成率
+      const pct = Math.min(100, Math.round((state.todayDoneCount / DAILY_GOAL) * 100));
+      el.dailyText.textContent = `今日 ${state.todayDoneCount} / ${DAILY_GOAL}問 (${pct}%)`;
+      el.dailyBar.style.width = `${pct}%`;
+
+      // 復習件数
+      el.reviewCount.textContent = state.reviewIds.length;
+      el.tabNormal.classList.toggle("active", mode === "normal");
+      el.tabReview.classList.toggle("active", mode === "review");
+
+      // 消音ボタン
+      el.soundBtn.textContent = state.muted ? "🔇 消音中" : "🔊 音ON";
+      el.soundBtn.classList.toggle("muted", state.muted);
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeftMs = TIME_LIMIT_SEC * 1000;
+      renderTimer();
+      const startAt = Date.now();
+      timerId = setInterval(() => {
+        const elapsed = Date.now() - startAt;
+        timeLeftMs = Math.max(0, TIME_LIMIT_SEC * 1000 - elapsed);
+        renderTimer();
+        if (timeLeftMs <= 0) {
+          stopTimer();
+          el.timerText.textContent = "時間切れ！（落ち着いて選ぼう）";
+        }
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function renderTimer() {
+      const sec = Math.ceil(timeLeftMs / 1000);
+      const pct = (timeLeftMs / (TIME_LIMIT_SEC * 1000)) * 100;
+      el.timerText.textContent = `残り ${sec}秒`;
+      el.timerBar.style.width = `${pct}%`;
+      if (pct > 50) {
+        el.timerBar.style.backgroundColor = "var(--success)";
+      } else if (pct > 25) {
+        el.timerBar.style.backgroundColor = "#f59e0b";
+      } else {
+        el.timerBar.style.backgroundColor = "var(--danger)";
+      }
+    }
+
+    function updateStepPills() {
+      const pills = [el.dot1, el.dot2, el.dot3];
+      pills.forEach((p, idx) => {
+        const sNum = idx + 1;
+        p.classList.remove("active", "done");
+        if (step > sNum) p.classList.add("done");
+        else if (step === sNum) p.classList.add("active");
+      });
+    }
+
+    function buildActiveList() {
+      if (mode === "review") {
+        activeList = QUESTIONS.filter(q => state.reviewIds.includes(q.id));
+      } else {
+        activeList = QUESTIONS.slice();
+      }
+    }
+
+    function loadQuestion() {
+      stopSpeech();
+      buildActiveList();
+      updateHeaderUI();
+
+      if (activeList.length === 0) {
+        stopTimer();
+        el.quizView.classList.add("hidden");
+        el.footerArea.classList.add("hidden");
+        el.emptyView.classList.remove("hidden");
+        return;
+      }
+
+      el.emptyView.classList.add("hidden");
+      el.quizView.classList.remove("hidden");
+      el.footerArea.classList.remove("hidden");
+
+      if (currentIndex >= activeList.length) currentIndex = 0;
+      currentQuestion = activeList[currentIndex];
+      sentences = splitSentences(currentQuestion.text);
+      shownSentenceCount = 1;
+      step = 1;
+      answered = false;
+      isCorrectAnswer = false;
+
+      // UI初期化
+      el.catBadge.textContent = `${currentQuestion.category}（Q${currentQuestion.id}）`;
+      el.sentencesArea.innerHTML = "";
+      appendSentence(sentences[0]);
+      el.summaryCard.classList.add("hidden");
+      el.choicesWrap.classList.add("hidden");
+      el.choicesWrap.innerHTML = "";
+      el.explainCard.classList.add("hidden");
+      resetExplainCardTransform();
+
+      el.stepBtn.classList.remove("hidden");
+      el.answerGuide.classList.add("hidden");
+      el.ratingRow.classList.add("hidden");
+
+      updateStep1Prompt();
+      updateStepPills();
+      el.mainArea.scrollTop = 0;
+      startTimer();
+    }
+
+    function appendSentence(text) {
+      const p = document.createElement("p");
+      p.className = "sentence";
+      p.innerHTML = formatSentence(text);
+      el.sentencesArea.appendChild(p);
+    }
+
+    function updateStep1Prompt() {
+      const remain = sentences.length - shownSentenceCount;
+      if (remain > 0) {
+        el.tapHint.classList.remove("hidden");
+        el.tapHint.textContent = `▼ タップして次の文を読む（あと${remain}文）`;
+        el.stepBtn.textContent = `次の文を読む（あと${remain}文）`;
+      } else {
+        el.tapHint.classList.remove("hidden");
+        el.tapHint.textContent = "▼ タップして「要約質問」を見る";
+        el.stepBtn.textContent = "要するに何を選ぶ問題？を見る";
+      }
+    }
+
+    // ステップ進行（1:文を増やす → 2:要約質問 → 3:選択肢）
+    function advanceStep() {
+      ensureAudio();
+      if (step === 1) {
+        if (shownSentenceCount < sentences.length) {
+          sfx.tap();
+          appendSentence(sentences[shownSentenceCount]);
+          shownSentenceCount++;
+          updateStep1Prompt();
+        } else {
+          // ステップ2へ
+          sfx.step();
+          step = 2;
+          el.tapHint.classList.add("hidden");
+          el.summaryText.textContent = currentQuestion.summary;
+          el.summaryCard.classList.remove("hidden");
+          el.stepBtn.textContent = "4つの選択肢を見る";
+          updateStepPills();
+        }
+      } else if (step === 2) {
+        // ステップ3へ
+        sfx.step();
+        step = 3;
+        renderChoices();
+        el.choicesWrap.classList.remove("hidden");
+        el.stepBtn.classList.add("hidden");
+        el.answerGuide.classList.remove("hidden");
+        updateStepPills();
+      }
+      el.mainArea.scrollTo({ top: el.mainArea.scrollHeight, behavior: "smooth" });
+    }
+
+    function renderChoices() {
+      el.choicesWrap.innerHTML = "";
+      currentQuestion.choices.forEach((choiceText, idx) => {
+        const row = document.createElement("div");
+        row.className = "choice-row";
+        row.dataset.index = idx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.innerHTML = `<span class="choice-key">${CHOICE_LABELS[idx]}</span><span>${escapeHtml(choiceText)}</span>`;
+        btn.addEventListener("click", () => selectAnswer(idx));
+
+        const elim = document.createElement("button");
+        elim.type = "button";
+        elim.className = "elim-btn";
+        elim.setAttribute("aria-label", "選択肢を除外");
+        elim.textContent = "×";
+        elim.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (answered) return;
+          ensureAudio();
+          sfx.elim();
+          row.classList.toggle("eliminated");
+        });
+
+        row.appendChild(btn);
+        row.appendChild(elim);
+        el.choicesWrap.appendChild(row);
+      });
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (answered) return;
+      ensureAudio();
+      answered = true;
+      step = 4;
+      stopTimer();
+      updateStepPills();
+
+      isCorrectAnswer = selectedIdx === currentQuestion.answer;
+      const rows = el.choicesWrap.querySelectorAll(".choice-row");
+      rows.forEach((row, idx) => {
+        if (idx === currentQuestion.answer) {
+          row.classList.add("correct");
+        } else if (idx === selectedIdx && !isCorrectAnswer) {
+          row.classList.add("wrong");
+        }
+      });
+
+      if (isCorrectAnswer) {
+        sfx.correct();
+        el.judgeLabel.textContent = "⭕ 正解！";
+        el.judgeLabel.className = "judge-ok";
+      } else {
+        sfx.wrong();
+        el.judgeLabel.textContent = `❌ 不正解（正解は ${CHOICE_LABELS[currentQuestion.answer]}）`;
+        el.judgeLabel.className = "judge-ng";
+      }
+
+      el.explainText.textContent = currentQuestion.explain;
+      el.explainCard.classList.remove("hidden");
+      el.answerGuide.classList.add("hidden");
+      el.ratingRow.classList.remove("hidden");
+
+      // 解説を音声読み上げ
+      speakText(currentQuestion.explain);
+      setTimeout(() => {
+        el.mainArea.scrollTo({ top: el.mainArea.scrollHeight, behavior: "smooth" });
+      }, 60);
+    }
+
+    // 「完璧(perfect)」または「迷った(unsure)」を確定して次の問題へ
+    function finishQuestion(rating) {
+      if (!answered) return;
+      ensureAudio();
+      sfx.swipe();
+      stopSpeech();
+
+      // 今日の回答数をカウントアップ
+      state.todayDoneCount++;
+
+      // 「迷った」または「不正解」は復習リストへ自動登録
+      const qId = currentQuestion.id;
+      const shouldReview = (rating === "unsure") || (!isCorrectAnswer);
+      if (shouldReview) {
+        if (!state.reviewIds.includes(qId)) {
+          state.reviewIds.push(qId);
+        }
+      } else {
+        // 正解かつ「完璧」なら復習リストから卒業
+        state.reviewIds = state.reviewIds.filter(id => id !== qId);
+      }
+
+      saveState();
+
+      if (mode === "review" && !shouldReview) {
+        // 復習リストから消えたのでインデックスを据え置き
+      } else {
+        currentIndex++;
+      }
+      loadQuestion();
+    }
+
+    /* =====================================================================
+     * 6. スワイプ操作（解説カードを右＝完璧、左＝迷った）
+     * ===================================================================== */
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let currentDx = 0;
+    let isSwiping = false;
+
+    function resetExplainCardTransform() {
+      el.explainCard.style.transform = "";
+      el.explainCard.classList.remove("dragging");
+      el.stampLeft.style.opacity = 0;
+      el.stampRight.style.opacity = 0;
+    }
+
+    el.explainCard.addEventListener("touchstart", (e) => {
+      if (!answered || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      currentDx = 0;
+      isSwiping = false;
+    }, { passive: true });
+
+    el.explainCard.addEventListener("touchmove", (e) => {
+      if (!answered || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (!isSwiping && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+        isSwiping = true;
+        el.explainCard.classList.add("dragging");
+      }
+      if (isSwiping) {
+        currentDx = dx;
+        const rotate = dx * 0.04;
+        el.explainCard.style.transform = `translateX(${dx}px) rotate(${rotate}deg)`;
+        const ratio = Math.min(1, Math.abs(dx) / 80);
+        if (dx > 0) {
+          el.stampRight.style.opacity = ratio;
+          el.stampLeft.style.opacity = 0;
+        } else {
+          el.stampLeft.style.opacity = ratio;
+          el.stampRight.style.opacity = 0;
+        }
+      }
+    }, { passive: true });
+
+    el.explainCard.addEventListener("touchend", () => {
+      if (!isSwiping) return;
+      isSwiping = false;
+      if (currentDx > 75) {
+        finishQuestion("perfect");
+      } else if (currentDx < -75) {
+        finishQuestion("unsure");
+      } else {
+        resetExplainCardTransform();
+      }
+    });
+
+    /* =====================================================================
+     * 7. イベント登録・初期起動
+     * ===================================================================== */
+    el.questionCard.addEventListener("click", () => {
+      if (step === 1 || step === 2) advanceStep();
+    });
+    el.stepBtn.addEventListener("click", advanceStep);
+    el.unsureBtn.addEventListener("click", () => finishQuestion("unsure"));
+    el.perfectBtn.addEventListener("click", () => finishQuestion("perfect"));
+    el.replayBtn.addEventListener("click", () => {
+      ensureAudio();
+      if (currentQuestion) speakText(currentQuestion.explain);
+    });
+
+    el.soundBtn.addEventListener("click", () => {
+      state.muted = !state.muted;
+      if (state.muted) stopSpeech();
+      else {
+        ensureAudio();
+        sfx.tap();
+      }
+      saveState();
+      updateHeaderUI();
+    });
+
+    el.tabNormal.addEventListener("click", () => {
+      mode = "normal";
+      currentIndex = 0;
+      loadQuestion();
+    });
+
+    el.tabReview.addEventListener("click", () => {
+      mode = "review";
+      currentIndex = 0;
+      loadQuestion();
+    });
+
+    el.backToNormalBtn.addEventListener("click", () => {
+      mode = "normal";
+      currentIndex = 0;
+      loadQuestion();
+    });
+
+    // 起動
+    loadQuestion();
+  </script>
+</body>
+</html>
